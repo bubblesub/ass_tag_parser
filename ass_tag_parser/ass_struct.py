@@ -1,12 +1,11 @@
 from dataclasses import dataclass, field
-from typing import Optional
 
 from ass_tag_parser.common import Meta
 from ass_tag_parser.draw_struct import AssDrawCmd
 
 
 class AssItem:
-    meta: Optional[Meta] = None
+    meta: Meta | None = None
 
 
 class AssTag(AssItem):
@@ -20,93 +19,93 @@ class AssTagComment(AssTag):
 
 @dataclass
 class AssTagBold(AssTag):
-    enabled: Optional[bool] = None
-    weight: Optional[int] = None
+    enabled: bool | None = None
+    weight: int | None = None
 
 
 @dataclass
 class AssTagItalic(AssTag):
-    enabled: Optional[bool] = None
+    enabled: bool | None = None
 
 
 @dataclass
 class AssTagUnderline(AssTag):
-    enabled: Optional[bool] = None
+    enabled: bool | None = None
 
 
 @dataclass
 class AssTagStrikeout(AssTag):
-    enabled: Optional[bool] = None
+    enabled: bool | None = None
 
 
 @dataclass
 class AssTagBorder(AssTag):
-    size: Optional[float] = None
+    size: float | None = None
 
 
 @dataclass
 class AssTagXBorder(AssTag):
-    size: Optional[float] = None
+    size: float | None = None
 
 
 @dataclass
 class AssTagYBorder(AssTag):
-    size: Optional[float] = None
+    size: float | None = None
 
 
 @dataclass
 class AssTagShadow(AssTag):
-    size: Optional[float] = None
+    size: float | None = None
 
 
 @dataclass
 class AssTagXShadow(AssTag):
-    size: Optional[float] = None
+    size: float | None = None
 
 
 @dataclass
 class AssTagYShadow(AssTag):
-    size: Optional[float] = None
+    size: float | None = None
 
 
 @dataclass
 class AssTagBlurEdges(AssTag):
-    times: Optional[float] = None
+    times: float | None = None
 
 
 @dataclass
 class AssTagBlurEdgesGauss(AssTag):
-    weight: Optional[float] = None
+    weight: float | None = None
 
 
 @dataclass
 class AssTagFontName(AssTag):
-    name: Optional[str] = None
+    name: str | None = None
 
 
 @dataclass
 class AssTagFontEncoding(AssTag):
-    encoding: Optional[int] = None
+    encoding: int | None = None
 
 
 @dataclass
 class AssTagFontSize(AssTag):
-    size: Optional[float] = None
+    size: float | None = None
 
 
 @dataclass
 class AssTagFontXScale(AssTag):
-    scale: Optional[float] = None
+    scale: float | None = None
 
 
 @dataclass
 class AssTagFontYScale(AssTag):
-    scale: Optional[float] = None
+    scale: float | None = None
 
 
 @dataclass
 class AssTagLetterSpacing(AssTag):
-    spacing: Optional[float] = None
+    spacing: float | None = None
 
 
 @dataclass
@@ -115,47 +114,47 @@ class AssTagMove(AssTag):
     y1: float
     x2: float
     y2: float
-    time1: Optional[float] = None
-    time2: Optional[float] = None
+    time1: float | None = None
+    time2: float | None = None
 
 
 @dataclass
 class AssTagPosition(AssTag):
-    x: Optional[float] = None
-    y: Optional[float] = None
+    x: float | None = None
+    y: float | None = None
 
 
 @dataclass
 class AssTagRotationOrigin(AssTag):
-    x: Optional[float] = None
-    y: Optional[float] = None
+    x: float | None = None
+    y: float | None = None
 
 
 @dataclass
 class AssTagXRotation(AssTag):
-    angle: Optional[float] = None
+    angle: float | None = None
 
 
 @dataclass
 class AssTagYRotation(AssTag):
-    angle: Optional[float] = None
+    angle: float | None = None
 
 
 @dataclass
 class AssTagZRotation(AssTag):
-    angle: Optional[float] = None
+    angle: float | None = None
     short: bool = False
 
 
 @dataclass
 class AssTagAlignment(AssTag):
-    alignment: Optional[int] = None
+    alignment: int | None = None
     legacy: bool = False
 
 
 @dataclass
 class AssTagResetStyle(AssTag):
-    style: Optional[str] = None
+    style: str | None = None
 
 
 @dataclass
@@ -166,16 +165,16 @@ class AssTagKaraoke(AssTag):
 
 @dataclass
 class AssTagColor(AssTag):
-    red: Optional[int]
-    green: Optional[int]
-    blue: Optional[int]
+    red: int | None
+    green: int | None
+    blue: int | None
     target: int
     short: bool = False
 
 
 @dataclass
 class AssTagAlpha(AssTag):
-    value: Optional[int]
+    value: int | None
     target: int
 
 
@@ -203,20 +202,20 @@ class AssTagFadeComplex(AssTag):
 
 @dataclass
 class AssTagXShear(AssTag):
-    value: Optional[float] = None
+    value: float | None = None
 
 
 @dataclass
 class AssTagYShear(AssTag):
-    value: Optional[float] = None
+    value: float | None = None
 
 
 @dataclass
 class AssTagAnimation(AssTag):
     tags: list[AssTag]
-    time1: Optional[float] = None
-    time2: Optional[float] = None
-    acceleration: Optional[float] = None
+    time1: float | None = None
+    time2: float | None = None
+    acceleration: float | None = None
 
 
 @dataclass
@@ -241,7 +240,7 @@ class AssTagClipRectangle(AssTag):
 
 @dataclass
 class AssTagClipVector(AssTag):
-    scale: Optional[int]
+    scale: int | None
     path: list[AssDrawCmd]
     inverse: bool
 

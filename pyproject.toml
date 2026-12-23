@@ -1,64 +1,47 @@
-[tool.poetry]
+[project]
 name = "ass_tag_parser"
 version = "2.4.1"
 description = "Parse ASS subtitle format tags markup."
-authors = ["Laura Kurczewska <dash@bad.pink>"]
+authors = [{ name = "Laura Kurczewska", email = "dash@bad.pink" }]
 license = "MIT"
+license-files = ["LICENSE.md"]
 readme = "README.md"
-repository = "https://github.com/bubblesub/ass_tag_parser"
+requires-python = ">=3.10"
 classifiers = [
     "Environment :: Other Environment",
     "Development Status :: 4 - Beta",
     "Intended Audience :: Developers",
-    "License :: OSI Approved :: MIT License",
     "Natural Language :: English",
     "Operating System :: OS Independent",
-    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3",
     "Topic :: Text Processing :: Markup",
     "Topic :: Software Development :: Libraries :: Python Modules",
+    "Typing :: Typed",
 ]
-packages = [
-    { include = "ass_tag_parser" }
+dependencies = []
+
+[project.urls]
+Repository = "https://github.com/bubblesub/ass_tag_parser"
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "ruff>=0.8",
 ]
-include = ["ass_tag_parser/py.typed"]
-
-[tool.poetry.dependencies]
-python = ">=3.9"
-
-[tool.poetry.dev-dependencies]
-pre-commit = "^2.16.0"
-black = "^21.12b0"
-pytest = "^6.2.5"
 
 [build-system]
-requires = ["poetry-core>=1.0.0"]
-build-backend = "poetry.core.masonry.api"
+requires = ["hatchling>=1.26"]
+build-backend = "hatchling.build"
 
-[tool.black]
+[tool.hatch.build.targets.sdist]
+include = ["ass_tag_parser", "README.md", "LICENSE.md"]
+
+[tool.ruff]
 line-length = 79
-py36 = true
 
-[tool.isort]
-multi_line_output = 3
-include_trailing_comma = true
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
 
-[tool.mypy]
-strict = true
-disallow_untyped_decorators = false
-
-[tool.pylint.master]
-jobs = 0
-
-[tool.pylint.message_control]
-disable = [
-    "import-error",
-    "no-self-use",
-    "missing-docstring",
-    "too-few-public-methods",
-    "duplicate-code",
-    "too-many-instance-attributes",
-]
-attr-rgx = "^io|[xy]\\d*|[a-z_][a-z0-9_]{2,}$"
-argument-rgx = "^io|[xy]\\d*|[a-z_][a-z0-9_]{2,30}$"
-variable-rgx = "^io|[xy]\\d*|[a-z_][a-z0-9_]{2,30}$"
-method-rgx = "^visit_\\w+|[a-z_][a-z0-9_]{2,}$"
+[tool.ruff.lint.per-file-ignores]
+# re-exports the structs by star, listing them all in __all__
+"ass_tag_parser/__init__.py" = ["F403", "F405"]

@@ -1,20 +1,15 @@
 repos:
-
-- repo: https://github.com/pycqa/isort
-  rev: 5.10.1
-  hooks:
-  - id: isort
-    additional_dependencies: [toml]
-- repo: https://github.com/psf/black
-  rev: 22.3.0
-  hooks:
-  - id: black
-- repo: https://github.com/pre-commit/mirrors-mypy
-  rev: v0.942
-  hooks:
-  - id: mypy
-- repo: https://github.com/pycqa/pylint
-  rev: v2.13.7
-  hooks:
-  - id: pylint
-    additional_dependencies: [toml]
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.14.10
+    hooks:
+      - id: ruff
+        args: [--fix]
+      - id: ruff-format
+  - repo: local
+    hooks:
+      - id: ty
+        name: ty
+        entry: uv run --with ty ty check
+        language: system
+        types: [python]
+        pass_filenames: false
