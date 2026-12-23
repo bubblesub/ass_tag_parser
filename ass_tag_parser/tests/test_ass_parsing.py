@@ -264,6 +264,20 @@ from ass_tag_parser import (
             ],
         ),
         (
+            r"{\t(-13,1730,0.5,\alpha&H00&)}Fading in",
+            [
+                AssTagListOpening(),
+                AssTagAnimation(
+                    tags=[AssTagAlpha(0x00, 0)],
+                    time1=-13,
+                    time2=1730,
+                    acceleration=0.5,
+                ),
+                AssTagListEnding(),
+                AssText("Fading in"),
+            ],
+        ),
+        (
             r"{\an5\t(0,5000,0.5,\frz3600)}Wheee",
             [
                 AssTagListOpening(),
@@ -450,6 +464,10 @@ def test_parsing_valid_ass_line(
             AssTagMove(x1=1.1, y1=2.2, x2=3.3, y2=4.4, time1=5.5, time2=6.6),
         ),
         (
+            r"{\move(1,2,3,4,-5,6)}",
+            AssTagMove(x1=1, y1=2, x2=3, y2=4, time1=-5, time2=6),
+        ),
+        (
             r"{\move(-1,-2,-3,-4)}",
             AssTagMove(x1=-1, y1=-2, x2=-3, y2=-4, time1=None, time2=None),
         ),
@@ -481,6 +499,18 @@ def test_parsing_valid_ass_line(
                 time2=5.5,
                 time3=6.6,
                 time4=7.7,
+            ),
+        ),
+        (
+            r"{\fade(1,2,3,-40,-5,6,7)}",
+            AssTagFadeComplex(
+                alpha1=1,
+                alpha2=2,
+                alpha3=3,
+                time1=-40,
+                time2=-5,
+                time3=6,
+                time4=7,
             ),
         ),
         (
@@ -706,14 +736,6 @@ def test_parsing_valid_single_tag(
             r"syntax error at pos 17: \move takes 4 or 6 arguments (got 5)",
         ),
         (
-            r"{\move(0,0,0,0,-5,0)}",
-            r"syntax error at pos 20: \move takes only positive times",
-        ),
-        (
-            r"{\move(0,0,0,0,0,-5)}",
-            r"syntax error at pos 20: \move takes only positive times",
-        ),
-        (
             r"{\fad(-1,2)}",
             r"syntax error at pos 11: \fad takes only positive times",
         ),
@@ -762,22 +784,6 @@ def test_parsing_valid_single_tag(
             r"syntax error at pos 22: \fade takes only positive alpha values",
         ),
         (
-            r"{\fade(1,2,3,-4,5,6,7)}",
-            r"syntax error at pos 22: \fade takes only positive times",
-        ),
-        (
-            r"{\fade(1,2,3,4,-5,6,7)}",
-            r"syntax error at pos 22: \fade takes only positive times",
-        ),
-        (
-            r"{\fade(1,2,3,4,5,-6,7)}",
-            r"syntax error at pos 22: \fade takes only positive times",
-        ),
-        (
-            r"{\fade(1,2,3,4,5,6,-7)}",
-            r"syntax error at pos 22: \fade takes only positive times",
-        ),
-        (
             r"{\t(garbage,asd)}",
             "syntax error at pos 16: \\t requires decimal acceleration value",
         ),
@@ -805,22 +811,6 @@ def test_parsing_valid_single_tag(
             r"{\t(-1,asd)}",
             "syntax error at pos 11: "
             "\\t takes only positive acceleration value",
-        ),
-        (
-            r"{\t(-1,0,asd)}",
-            "syntax error at pos 13: \\t takes only positive times",
-        ),
-        (
-            r"{\t(0,-1,asd)}",
-            "syntax error at pos 13: \\t takes only positive times",
-        ),
-        (
-            r"{\t(-1,0,0,asd)}",
-            "syntax error at pos 15: \\t takes only positive times",
-        ),
-        (
-            r"{\t(0,-1,0,asd)}",
-            "syntax error at pos 15: \\t takes only positive times",
         ),
         (
             r"{\t(0,0,-1,asd)}",
