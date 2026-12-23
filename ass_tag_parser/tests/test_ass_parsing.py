@@ -803,7 +803,8 @@ def test_parsing_valid_single_tag(
         ),
         (
             r"{\t(-1,asd)}",
-            "syntax error at pos 11: \\t takes only positive acceleration value",
+            "syntax error at pos 11: "
+            "\\t takes only positive acceleration value",
         ),
         (
             r"{\t(-1,0,asd)}",
@@ -823,7 +824,8 @@ def test_parsing_valid_single_tag(
         ),
         (
             r"{\t(0,0,-1,asd)}",
-            "syntax error at pos 15: \\t takes only positive acceleration value",
+            "syntax error at pos 15: "
+            "\\t takes only positive acceleration value",
         ),
         (r"{\cgarbage)}", r"syntax error at pos 4: expected ampersand"),
         (r"{\c&123456&}", "syntax error at pos 5: expected uppercase H"),

@@ -1,7 +1,8 @@
 import re
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from functools import cache
-from typing import Any, Iterable, Optional, Union
+from typing import Any, cast
 
 from ass_tag_parser.ass_struct import (
     AssItem,
@@ -65,10 +66,10 @@ from ass_tag_parser.io import MyIO
 @dataclass
 class _ParseContext:
     io: MyIO
-    drawing_tag: Optional[AssTagDraw] = None
+    drawing_tag: AssTagDraw | None = None
 
 
-def _single_arg(ctx: _ParseContext, tag: str) -> tuple[Optional[str]]:
+def _single_arg(ctx: _ParseContext, tag: str) -> tuple[str | None]:
     arg = ""
     if ctx.io.peek(1) == "(":
         raise BadAssTagArgument(
@@ -128,7 +129,7 @@ def _complex_args(
     return tuple(args)
 
 
-def _bool_arg(ctx: _ParseContext, tag: str) -> tuple[Optional[bool]]:
+def _bool_arg(ctx: _ParseContext, tag: str) -> tuple[bool | None]:
     (arg,) = _single_arg(ctx, tag)
     if not arg:
         return (None,)
@@ -139,7 +140,7 @@ def _bool_arg(ctx: _ParseContext, tag: str) -> tuple[Optional[bool]]:
     raise BadAssTagArgument(ctx.io.global_pos, f"{tag} requires a boolean")
 
 
-def _int_arg(ctx: _ParseContext, tag: str) -> tuple[Optional[int]]:
+def _int_arg(ctx: _ParseContext, tag: str) -> tuple[int | None]:
     (arg,) = _single_arg(ctx, tag)
     if not arg:
         return (None,)
@@ -151,7 +152,7 @@ def _int_arg(ctx: _ParseContext, tag: str) -> tuple[Optional[int]]:
         ) from exc
 
 
-def _positive_int_arg(ctx: _ParseContext, tag: str) -> tuple[Optional[int]]:
+def _positive_int_arg(ctx: _ParseContext, tag: str) -> tuple[int | None]:
     (value,) = _int_arg(ctx, tag)
     if value is not None and value < 0:
         raise BadAssTagArgument(
@@ -160,7 +161,7 @@ def _positive_int_arg(ctx: _ParseContext, tag: str) -> tuple[Optional[int]]:
     return (value,)
 
 
-def _float_arg(ctx: _ParseContext, tag: str) -> tuple[Optional[float]]:
+def _float_arg(ctx: _ParseContext, tag: str) -> tuple[float | None]:
     (arg,) = _single_arg(ctx, tag)
     if not arg:
         return (None,)
@@ -172,9 +173,7 @@ def _float_arg(ctx: _ParseContext, tag: str) -> tuple[Optional[float]]:
         ) from exc
 
 
-def _positive_float_arg(
-    ctx: _ParseContext, tag: str
-) -> tuple[Optional[float]]:
+def _positive_float_arg(ctx: _ParseContext, tag: str) -> tuple[float | None]:
     (value,) = _float_arg(ctx, tag)
     if value is not None and value < 0:
         raise BadAssTagArgument(
@@ -260,7 +259,7 @@ def _fade_complex_args(
 
 def _bold_arg(
     ctx: _ParseContext, tag: str
-) -> tuple[Optional[bool], Optional[float]]:
+) -> tuple[bool | None, float | None]:
     (weight,) = _positive_int_arg(ctx, tag)
     return (
         None if weight is None else weight != 0,
@@ -268,7 +267,7 @@ def _bold_arg(
     )
 
 
-def _alignment_arg(ctx: _ParseContext, tag: str) -> tuple[Optional[int], bool]:
+def _alignment_arg(ctx: _ParseContext, tag: str) -> tuple[int | None, bool]:
     (value,) = _positive_int_arg(ctx, tag)
     legacy = tag == r"\a"
     if value is None:
@@ -291,7 +290,7 @@ def _alignment_arg(ctx: _ParseContext, tag: str) -> tuple[Optional[int], bool]:
 
 def _color_arg(
     ctx: _ParseContext, tag: str
-) -> tuple[Optional[int], Optional[int], Optional[int], int, bool]:
+) -> tuple[int | None, int | None, int | None, int, bool]:
     start = ctx.io.global_pos
     (arg,) = _single_arg(ctx, tag)
     io = MyIO(arg or "", start, ctx.io.global_text)
@@ -324,7 +323,7 @@ def _color_arg(
     return (rgb[2], rgb[1], rgb[0], target, short)
 
 
-def _alpha_arg(ctx: _ParseContext, tag: str) -> tuple[Optional[int], int]:
+def _alpha_arg(ctx: _ParseContext, tag: str) -> tuple[int | None, int]:
     start = ctx.io.global_pos
     (arg,) = _single_arg(ctx, tag)
     io = MyIO(arg or "", start, ctx.io.global_text)
@@ -374,7 +373,7 @@ def _wrap_style_arg(ctx: _ParseContext, tag: str) -> Any:
 
 def _move_args(
     ctx: _ParseContext, tag: str
-) -> tuple[float, float, float, float, Optional[float], Optional[float]]:
+) -> tuple[float, float, float, float, float | None, float | None]:
     args = list(_complex_args(ctx, tag, {4, 6}))
 
     try:
@@ -389,7 +388,7 @@ def _move_args(
             ctx.io.global_pos, f"{tag} requires decimal coordinates"
         ) from exc
 
-    speed: tuple[Optional[float], Optional[float]] = (None, None)
+    speed: tuple[float | None, float | None] = (None, None)
     if len(args) == 6:
         try:
             speed = (float(args[4][0]), float(args[5][0]))
@@ -407,11 +406,11 @@ def _move_args(
 
 def _animation_args(
     ctx: _ParseContext, tag: str
-) -> tuple[list[AssTag], Optional[float], Optional[float], Optional[float]]:
-    acceleration: Union[None, str, float]
-    time1: Union[None, str, float]
-    time2: Union[None, str, float]
-    tags: Union[None, str, list[AssTag]]
+) -> tuple[list[AssTag], float | None, float | None, float | None]:
+    acceleration: None | str | float
+    time1: None | str | float
+    time2: None | str | float
+    tags: None | str | list[AssTag]
 
     args = _complex_args(ctx, tag, {1, 2, 3, 4})
 
@@ -539,7 +538,7 @@ def _parse_ass_tag(ctx: _ParseContext) -> AssTag:
         inverse = prefix == r"\iclip"
         args = _complex_args(ctx, prefix, {1, 2, 4})
 
-        scale: Optional[int]
+        scale: int | None
         if len(args) == 1:
             scale = None
             path = args[0][0]
@@ -577,13 +576,14 @@ def _parse_ass_tag(ctx: _ParseContext) -> AssTag:
                 corners[0], corners[1], corners[2], corners[3], inverse=inverse
             )
 
-        assert False
+        raise AssertionError("unreachable")
 
     for prefix, cls, arg_func in _PARSING_MAP:
         if ctx.io.peek(len(prefix)) == prefix:
             ctx.io.skip(len(prefix))
             args = arg_func(ctx, prefix)
-            ret: AssTag = cls(*args)
+            # each class takes what its own arg_func returns
+            ret: AssTag = cast(Callable[..., AssTag], cls)(*args)
             ret.meta = Meta(
                 i, ctx.io.global_pos, ctx.io.global_text[i : ctx.io.global_pos]
             )
@@ -649,7 +649,6 @@ def _parse_ass(ctx: _ParseContext) -> Iterable[AssItem]:
     while not ctx.io.eof:
         i = ctx.io.pos
         if ctx.io.peek(1) == "{":
-
             ctx.io.skip(1)
             while True:
                 if ctx.io.eof:

@@ -1,7 +1,7 @@
 import re
+from collections.abc import Iterable
 from itertools import chain
 from pathlib import Path
-from typing import Iterable, Type
 
 import pytest
 
@@ -9,7 +9,7 @@ from ass_tag_parser.ass_struct import AssItem
 from ass_tag_parser.draw_struct import AssDrawCmd
 
 
-def get_subclasses(cls: Type[object]) -> Iterable[Type[object]]:
+def get_subclasses(cls: type[object]) -> Iterable[type[object]]:
     for subclass in cls.__subclasses__():
         yield from get_subclasses(subclass)
         yield subclass
@@ -25,15 +25,15 @@ def fixture_all_names(project_dir: Path) -> list[str]:
     )
     assert match
 
-    ret = eval(match.group(1))  # pylint: disable=eval-used
+    ret = eval(match.group(1))
     assert isinstance(ret, list)
     return ret
 
 
 @pytest.mark.parametrize(
-    "cls", chain(get_subclasses(AssItem), get_subclasses(AssDrawCmd))
+    "cls", list(chain(get_subclasses(AssItem), get_subclasses(AssDrawCmd)))
 )
-def test_module_exports(all_names: list[str], cls: Type[object]) -> None:
+def test_module_exports(all_names: list[str], cls: type[object]) -> None:
     """Test that ass_tag_parser.__init__.__all__ includes all defined ASS tags
     and draw commands.
     """

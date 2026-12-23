@@ -1,5 +1,4 @@
 from dataclasses import dataclass
-from typing import Optional
 
 from ass_tag_parser.common import Meta
 
@@ -11,7 +10,7 @@ class AssDrawPoint:
 
 
 class AssDrawCmd:
-    meta: Optional[Meta] = None
+    meta: Meta | None = None
 
 
 @dataclass

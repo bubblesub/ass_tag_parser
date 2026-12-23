@@ -1,5 +1,6 @@
+from collections.abc import Iterable
 from dataclasses import dataclass
-from typing import Iterable, Optional, Union, cast
+from typing import cast
 
 from ass_tag_parser.common import Meta
 from ass_tag_parser.draw_struct import (
@@ -21,7 +22,7 @@ class _ParseContext:
     io: MyIO
 
 
-def _read_number(io: MyIO) -> Union[int, float]:
+def _read_number(io: MyIO) -> int | float:
     ret = ""
     while io.peek(1).isspace():
         io.skip(1)
@@ -47,7 +48,7 @@ def _read_point(io: MyIO) -> AssDrawPoint:
 
 
 def _read_points(
-    io: MyIO, min_count: int, max_count: Optional[int] = None
+    io: MyIO, min_count: int, max_count: int | None = None
 ) -> Iterable[AssDrawPoint]:
     num = 0
     while num < min_count:

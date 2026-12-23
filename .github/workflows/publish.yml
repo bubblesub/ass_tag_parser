@@ -1,0 +1,23 @@
+name: Publish
+
+# a tag such as v2.4.2 builds the package and uploads it to PyPI, through
+# PyPI's trusted publishing (the project trusts this workflow and the
+# "pypi" environment; no token is kept here)
+on:
+  push:
+    tags: ["v*"]
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv run pytest -q
+      - name: Check the tag matches the version
+        run: test "v$(uv version --short)" = "$GITHUB_REF_NAME"
+      - run: uv build
+      - run: uv publish
