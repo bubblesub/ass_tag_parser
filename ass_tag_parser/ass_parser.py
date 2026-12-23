@@ -239,16 +239,13 @@ def _fade_complex_args(
         ) from exc
 
     try:
+        # offsets from the line's start; a negative one began before it
         times = (
             float(args[3][0]),
             float(args[4][0]),
             float(args[5][0]),
             float(args[6][0]),
         )
-        if any(time < 0 for time in times):
-            raise BadAssTagArgument(
-                ctx.io.global_pos, f"{tag} takes only positive times"
-            )
     except ValueError as exc:
         raise BadAssTagArgument(
             ctx.io.global_pos, f"{tag} requires decimal times"
@@ -391,11 +388,8 @@ def _move_args(
     speed: tuple[float | None, float | None] = (None, None)
     if len(args) == 6:
         try:
+            # offsets from the line's start; a negative one began before it
             speed = (float(args[4][0]), float(args[5][0]))
-            if any(time < 0 for time in speed):
-                raise BadAssTagArgument(
-                    ctx.io.global_pos, f"{tag} takes only positive times"
-                )
         except ValueError as exc:
             raise BadAssTagArgument(
                 ctx.io.global_pos, f"{tag} requires decimal times"
@@ -453,10 +447,9 @@ def _animation_args(
         raise BadAssTagArgument(
             ctx.io.global_pos, f"{tag} requires decimal times"
         ) from exc
-    if (time1 is not None and time1 < 0) or (time2 is not None and time2 < 0):
-        raise BadAssTagArgument(
-            ctx.io.global_pos, f"{tag} takes only positive times"
-        )
+    # time1 and time2 are offsets from the line's start, and may be negative:
+    # the animation began before the line, as when an effect is baked into
+    # a line per frame; libass carries such an animation on where it is
 
     old_io = ctx.io
     ctx.io = MyIO(tags, tags_start, ctx.io.global_text)
