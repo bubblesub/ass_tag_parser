@@ -1,6 +1,6 @@
 [project]
 name = "ass_tag_parser"
-version = "2.4.1"
+version = "2.5.0"
 description = "Parse ASS subtitle format tags markup."
 authors = [{ name = "Laura Kurczewska", email = "dash@bad.pink" }]
 license = "MIT"
