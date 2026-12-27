@@ -886,3 +886,28 @@ def test_parsing_invalid_ass_line(source_line: str, error_msg: str) -> None:
     with pytest.raises(ParseError) as exc_info:
         parse_ass(source_line)
     assert error_msg == str(exc_info.value)
+
+
+@pytest.mark.parametrize("tag", [r"\xyz123", r"\fsc20"])
+def test_non_strict_tag_preserves_text_and_position(tag: str) -> None:
+    source = r"{\fnJester" + tag + r"\b1}test"
+    with pytest.raises(ParseError):
+        parse_ass(source)
+
+    items = parse_ass(source, strict=False)
+    assert items == [
+        AssTagListOpening(),
+        AssTagFontName("Jester"),
+        AssTagComment(tag),
+        AssTagBold(True),
+        AssTagListEnding(),
+        AssText("test"),
+    ]
+    meta = items[2].meta
+    assert meta is not None
+    assert source[meta.start : meta.end] == meta.text == tag
+
+
+def test_non_strict_unclosed_block() -> None:
+    with pytest.raises(ParseError):
+        parse_ass(r"{\xyz", strict=False)
