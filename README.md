@@ -63,6 +63,11 @@ Meta(start=5, end=18, text="\\pos(175,460)")
 
 Starting from version 2.2, drawing commands are parsed automatically.
 
+By default, unknown tags and invalid tag arguments raise a parse error.
+Use `parse_ass(text, strict=False)` to keep them as `AssTagComment` items
+up to the next backslash or the end of the tag block. Unbalanced braces
+still raise a parse error.
+
 ---
 
 ### Serializing the tree back

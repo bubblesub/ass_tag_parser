@@ -66,6 +66,7 @@ from ass_tag_parser.io import MyIO
 @dataclass
 class _ParseContext:
     io: MyIO
+    strict: bool = True
     drawing_tag: AssTagDraw | None = None
 
 
@@ -627,15 +628,29 @@ def _parse_ass_tags(ctx: _ParseContext) -> Iterable[AssTag]:
                 )
                 yield block
             else:
-                yield _parse_ass_tag(ctx)
+                start = ctx.io.global_pos
+                try:
+                    tag = _parse_ass_tag(ctx)
+                except (UnknownTag, BadAssTagArgument):
+                    if ctx.strict:
+                        raise
+                    # A known prefix may have consumed part of an unknown
+                    # tag. Resume just after its initial backslash.
+                    ctx.io.skip(start + 1 - ctx.io.global_pos)
+                    yield _read_comment(ctx, start)
+                else:
+                    yield tag
         else:
-            i = ctx.io.global_pos
-            while not ctx.io.eof and ctx.io.peek(1) != "\\":
-                ctx.io.skip(1)
-            j = ctx.io.global_pos
-            block = AssTagComment(ctx.io.global_text[i:j])
-            block.meta = Meta(i, j, block.text)
-            yield block
+            yield _read_comment(ctx, ctx.io.global_pos)
+
+
+def _read_comment(ctx: _ParseContext, start: int) -> AssTagComment:
+    while not ctx.io.eof and ctx.io.peek(1) != "\\":
+        ctx.io.skip(1)
+    end = ctx.io.global_pos
+    block = AssTagComment(ctx.io.global_text[start:end])
+    block.meta = Meta(start, end, block.text)
+    return block
 
 
 def _parse_ass(ctx: _ParseContext) -> Iterable[AssItem]:
@@ -685,8 +700,9 @@ def _parse_ass(ctx: _ParseContext) -> Iterable[AssItem]:
                 yield ass_text
 
 
-def parse_ass(text: str) -> list[AssItem]:
-    ctx = _ParseContext(io=MyIO(text))
+def parse_ass(text: str, *, strict: bool = True) -> list[AssItem]:
+    """Parse an ASS line, optionally retaining unsupported tags as comments."""
+    ctx = _ParseContext(io=MyIO(text), strict=strict)
     return list(_parse_ass(ctx))
 
 
