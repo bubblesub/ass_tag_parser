@@ -49,6 +49,7 @@ from ass_tag_parser import (
     AssTagZRotation,
     AssText,
     ParseError,
+    compose_ass,
     parse_ass,
 )
 
@@ -911,3 +912,93 @@ def test_non_strict_tag_preserves_text_and_position(tag: str) -> None:
 def test_non_strict_unclosed_block() -> None:
     with pytest.raises(ParseError):
         parse_ass(r"{\xyz", strict=False)
+
+
+@pytest.mark.parametrize(
+    ("source", "expected"),
+    [
+        (
+            r"{\t(\foo)}",
+            [
+                AssTagListOpening(),
+                AssTagAnimation([AssTagComment(r"\foo")]),
+                AssTagListEnding(),
+            ],
+        ),
+        (
+            r"{\t(0,100,\foo\b1)}",
+            [
+                AssTagListOpening(),
+                AssTagAnimation(
+                    [AssTagComment(r"\foo"), AssTagBold(True)],
+                    time1=0,
+                    time2=100,
+                ),
+                AssTagListEnding(),
+            ],
+        ),
+        (
+            r"{\foo(1,2)}",
+            [
+                AssTagListOpening(),
+                AssTagComment(r"\foo(1,2)"),
+                AssTagListEnding(),
+            ],
+        ),
+        (
+            r"{\b1\foo\i1}",
+            [
+                AssTagListOpening(),
+                AssTagBold(True),
+                AssTagComment(r"\foo"),
+                AssTagItalic(True),
+                AssTagListEnding(),
+            ],
+        ),
+        (
+            r"{\1c&HFFFFFF&\zzz}",
+            [
+                AssTagListOpening(),
+                AssTagColor(255, 255, 255, 1),
+                AssTagComment(r"\zzz"),
+                AssTagListEnding(),
+            ],
+        ),
+    ],
+)
+def test_non_strict_unknown_tags(source: str, expected: list[AssItem]) -> None:
+    with pytest.raises(ParseError):
+        parse_ass(source)
+    assert parse_ass(source, strict=False) == expected
+
+
+def test_non_strict_backslash_in_broken_tag_parens() -> None:
+    # A backslash inside a broken tag's parentheses starts a real tag, so
+    # the broken tag is cut in two around it. The text still round-trips.
+    source = r"{\pos(1,\b1)}"
+    items = parse_ass(source, strict=False)
+    assert items == [
+        AssTagListOpening(),
+        AssTagComment(r"\pos(1,"),
+        AssTagBold(True),
+        AssTagComment(")"),
+        AssTagListEnding(),
+    ]
+    assert compose_ass(items) == source
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        r"{\t(\foo)}",
+        r"{\t(0,100,\foo\b1)}",
+        r"{\foo(1,2)}",
+        r"{\b1\foo\i1}",
+        r"{\1c&HFFFFFF&\zzz}",
+        r"{\fsc20}",
+        r"{\fad(1)}",
+        r"{\pos(1,\b1)}",
+    ],
+)
+def test_non_strict_compose_round_trip(source: str) -> None:
+    assert compose_ass(parse_ass(source, strict=False)) == source
