@@ -621,21 +621,20 @@ def _merge_comments(tags: list[AssTag]) -> list[AssTag]:
 def _parse_ass_tags(ctx: _ParseContext) -> Iterable[AssTag]:
     while not ctx.io.eof:
         if ctx.io.peek(1) == "\\":
+            start = ctx.io.global_pos
             if ctx.io.peek(2) in {r"\N", r"\n", r"\h", r"\\"}:
                 block = AssTagComment(ctx.io.read(2))
-                block.meta = Meta(
-                    ctx.io.global_pos, ctx.io.global_pos + 2, block.text
-                )
+                block.meta = Meta(start, ctx.io.global_pos, block.text)
                 yield block
             else:
-                start = ctx.io.global_pos
                 try:
                     tag = _parse_ass_tag(ctx)
-                except (UnknownTag, BadAssTagArgument):
+                except ParseError:
                     if ctx.strict:
                         raise
                     # A known prefix may have consumed part of an unknown
-                    # tag. Resume just after its initial backslash.
+                    # or malformed tag. Resume just after its initial
+                    # backslash.
                     ctx.io.skip(start + 1 - ctx.io.global_pos)
                     yield _read_comment(ctx, start)
                 else:

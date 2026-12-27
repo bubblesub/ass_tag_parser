@@ -907,7 +907,9 @@ def test_parsing_invalid_ass_line(source_line: str, error_msg: str) -> None:
     assert error_msg == str(exc_info.value)
 
 
-@pytest.mark.parametrize("tag", [r"\xyz123", r"\fsc20"])
+@pytest.mark.parametrize(
+    "tag", [r"\xyz123", r"\fsc20", r"\clip(z)", r"\iclip(2,z)", r"\xyz\N"]
+)
 def test_non_strict_tag_preserves_text_and_position(tag: str) -> None:
     source = r"{\fnJester" + tag + r"\b1}test"
     with pytest.raises(ParseError):
@@ -930,6 +932,12 @@ def test_non_strict_tag_preserves_text_and_position(tag: str) -> None:
 def test_non_strict_unclosed_block() -> None:
     with pytest.raises(ParseError):
         parse_ass(r"{\xyz", strict=False)
+
+
+@pytest.mark.parametrize("source", [r"{\xyz{a}", r"{\xyz}}", r"{\p1}z"])
+def test_non_strict_errors_outside_tags(source: str) -> None:
+    with pytest.raises(ParseError):
+        parse_ass(source, strict=False)
 
 
 @pytest.mark.parametrize(
@@ -1016,6 +1024,8 @@ def test_non_strict_backslash_in_broken_tag_parens() -> None:
         r"{\fsc20}",
         r"{\fad(1)}",
         r"{\pos(1,\b1)}",
+        r"{\pos(}",
+        r"{\t(\clip(z)\b1)}",
     ],
 )
 def test_non_strict_compose_round_trip(source: str) -> None:
