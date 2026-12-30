@@ -1,6 +1,7 @@
 import pytest
 
 from ass_tag_parser import (
+    AssDrawCmdLine,
     AssDrawCmdMove,
     AssDrawPoint,
     AssItem,
@@ -316,6 +317,23 @@ from ass_tag_parser import (
                 AssTagListOpening(),
                 AssTagComment("comment"),
                 AssTagBold(True, None),
+                AssTagListEnding(),
+            ],
+        ),
+        (
+            r"{\p1}m 0 0 l 10 10 {\p0}",
+            [
+                AssTagListOpening(),
+                AssTagDraw(
+                    scale=1,
+                    path=[
+                        AssDrawCmdMove(AssDrawPoint(0, 0), close=True),
+                        AssDrawCmdLine([AssDrawPoint(10, 10)]),
+                    ],
+                ),
+                AssTagListEnding(),
+                AssTagListOpening(),
+                AssTagDraw(scale=0, path=[]),
                 AssTagListEnding(),
             ],
         ),

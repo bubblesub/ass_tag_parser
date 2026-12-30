@@ -35,6 +35,34 @@ from ass_tag_parser import (
         ),
         ("m 1.1 2.2", [AssDrawCmdMove(AssDrawPoint(1.1, 2.2), close=True)]),
         ("m -1 2", [AssDrawCmdMove(AssDrawPoint(-1, 2), close=True)]),
+        ("m 0 0 ", [AssDrawCmdMove(AssDrawPoint(0, 0), close=True)]),
+        ("n 0 0 ", [AssDrawCmdMove(AssDrawPoint(0, 0), close=False)]),
+        ("l 0 0 ", [AssDrawCmdLine([AssDrawPoint(0, 0)])]),
+        (
+            "b 0 0 1 1 2 2 ",
+            [
+                AssDrawCmdBezier(
+                    (
+                        AssDrawPoint(0, 0),
+                        AssDrawPoint(1, 1),
+                        AssDrawPoint(2, 2),
+                    )
+                )
+            ],
+        ),
+        (
+            "s 0 0 1 1 2 2 ",
+            [
+                AssDrawCmdSpline(
+                    [
+                        AssDrawPoint(0, 0),
+                        AssDrawPoint(1, 1),
+                        AssDrawPoint(2, 2),
+                    ]
+                )
+            ],
+        ),
+        ("p 0 0 ", [AssDrawCmdExtendSpline([AssDrawPoint(0, 0)])]),
         ("n 1 2", [AssDrawCmdMove(AssDrawPoint(1, 2), close=False)]),
         ("l 1 2", [AssDrawCmdLine([AssDrawPoint(1, 2)])]),
         (
@@ -168,6 +196,10 @@ def test_parsing_valid_text(source: str, expected: list[AssDrawCmd]) -> None:
         ("p 1", "syntax error at pos 3: expected number"),
         ("p 1 2 3", "syntax error at pos 7: expected number"),
         ("p 1 2 3 4 5", "syntax error at pos 11: expected number"),
+        ("m - 0", "syntax error at pos 2: invalid number"),
+        ("m . 0", "syntax error at pos 2: invalid number"),
+        ("m -. 0", "syntax error at pos 2: invalid number"),
+        ("m 0 -", "syntax error at pos 4: invalid number"),
     ],
 )
 def test_parsing_invalid_text(source: str, error_msg: str) -> None:
