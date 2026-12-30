@@ -27,6 +27,7 @@ def _read_number(io: MyIO) -> int | float:
     while io.peek(1).isspace():
         io.skip(1)
 
+    start_pos = io.global_pos
     while True:
         char = io.peek(1)
         if not char or char not in ".-0123456789":
@@ -40,6 +41,8 @@ def _read_number(io: MyIO) -> int | float:
         ret += char
         io.skip(1)
 
+    if not any(char.isdigit() for char in ret):
+        raise ParseError(start_pos, "invalid number")
     return float(ret) if "." in ret else int(ret)
 
 
@@ -63,7 +66,8 @@ def _read_points(
         while not io.eof:
             while io.peek(1).isspace():
                 io.skip(1)
-            if io.peek(1) in ".-0123456789":
+            char = io.peek(1)
+            if char and char in ".-0123456789":
                 yield _read_point(io)
             else:
                 break
