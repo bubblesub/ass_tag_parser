@@ -614,7 +614,41 @@ def test_parsing_valid_single_tag(
     source_line: str, expected_tag: AssTag
 ) -> None:
     expected_tree = [AssTagListOpening(), expected_tag, AssTagListEnding()]
-    assert expected_tree == parse_ass(source_line)
+    items = parse_ass(source_line)
+    assert expected_tree == items
+    meta = items[1].meta
+    assert meta is not None
+    assert (meta.start, meta.end) == (1, len(source_line) - 1)
+    assert meta.text == source_line[1:-1]
+
+
+def test_clip_position_in_animation() -> None:
+    source = r"before{\t(0,100,\clip(1,2,3,4)\bord2)}after"
+    animation = parse_ass(source)[2]
+    assert isinstance(animation, AssTagAnimation)
+    texts: list[str] = []
+    for tag in animation.tags:
+        assert tag.meta is not None
+        assert source[tag.meta.start : tag.meta.end] == tag.meta.text
+        texts.append(tag.meta.text)
+    assert texts == [r"\clip(1,2,3,4)", r"\bord2"]
+
+
+def test_non_strict_clip_positions_next_to_broken_tag() -> None:
+    source = r"{\iclip(2,m 0 0 l 1 1)\xyz\clip( 1, 2, 3, 4 )}"
+    items = parse_ass(source, strict=False)
+    texts: list[str] = []
+    for item in items:
+        assert item.meta is not None
+        assert source[item.meta.start : item.meta.end] == item.meta.text
+        texts.append(item.meta.text)
+    assert texts == [
+        "{",
+        r"\iclip(2,m 0 0 l 1 1)",
+        r"\xyz",
+        r"\clip( 1, 2, 3, 4 )",
+        "}",
+    ]
 
 
 @pytest.mark.parametrize(

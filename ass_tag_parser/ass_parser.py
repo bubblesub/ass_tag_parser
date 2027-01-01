@@ -523,8 +523,6 @@ _PARSING_MAP = [
 
 
 def _parse_ass_tag(ctx: _ParseContext) -> AssTag:
-    i = ctx.io.global_pos
-
     for prefix in [r"\clip", r"\iclip"]:
         if ctx.io.peek(len(prefix)) != prefix:
             continue
@@ -578,9 +576,6 @@ def _parse_ass_tag(ctx: _ParseContext) -> AssTag:
             args = arg_func(ctx, prefix)
             # each class takes what its own arg_func returns
             ret: AssTag = cast(Callable[..., AssTag], cls)(*args)
-            ret.meta = Meta(
-                i, ctx.io.global_pos, ctx.io.global_text[i : ctx.io.global_pos]
-            )
 
             if (
                 isinstance(ret, AssTagDraw)
@@ -638,6 +633,8 @@ def _parse_ass_tags(ctx: _ParseContext) -> Iterable[AssTag]:
                     ctx.io.skip(start + 1 - ctx.io.global_pos)
                     yield _read_comment(ctx, start)
                 else:
+                    end = ctx.io.global_pos
+                    tag.meta = Meta(start, end, ctx.io.global_text[start:end])
                     yield tag
         else:
             yield _read_comment(ctx, ctx.io.global_pos)
